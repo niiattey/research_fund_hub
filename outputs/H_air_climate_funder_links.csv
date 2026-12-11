@@ -1,0 +1,251 @@
+year,funder_id,funder_name,n_works,country_code,origin
+2015,F4320311430,London School of Hygiene and Tropical Medicine,1,GB,Foreign
+2015,F4320322581,Vetenskapsrådet,1,SE,Foreign
+2015,F4320322971,Umeå Universitet,1,SE,Foreign
+2015,F4320324004,"Forskningsrådet om Hälsa, Arbetsliv och Välfärd",1,SE,Foreign
+2016,F4320306085,U.S. Department of Health and Human Services,1,US,Foreign
+2016,F4320306648,Children's Medical Research,1,US,Foreign
+2016,F4320309500,Rensselaer Polytechnic Institute,1,US,Foreign
+2016,F4320316527,Medical Research Center Oulu,1,FI,Foreign
+2016,F4320320881,Universität Heidelberg,1,DE,Foreign
+2016,F4320320894,Abdus Salam International Centre for Theoretical Physics,1,IT,Foreign
+2016,F4320321010,Universiteit Utrecht,1,NL,Foreign
+2016,F4320321365,Ewha Womans University,1,KR,Foreign
+2016,F4320322551,Simon Fraser University,1,CA,Foreign
+2016,F4320322679,International Atomic Energy Agency,1,AT,Foreign
+2016,F4320322855,Mashhad University of Medical Sciences,1,IR,Foreign
+2016,F4320323233,Universidad Autónoma de San Luis Potosí,1,MX,Foreign
+2016,F4320323692,Oulun Yliopisto,1,FI,Foreign
+2016,F4320324164,University of Cape Town,1,ZA,Foreign
+2016,F4320324807,Chulabhorn Research Institute,1,TH,Foreign
+2016,F4320327310,Shantou University Medical College,1,CN,Foreign
+2016,F4320332161,National Institutes of Health,1,US,Foreign
+2016,F4320332911,University at Albany,1,US,Foreign
+2017,F4320306076,National Science Foundation,1,US,Foreign
+2017,F4320306115,United States Agency for International Development,1,US,Foreign
+2017,F4320307856,World Health Organization,1,CH,Foreign
+2017,F4320311430,London School of Hygiene and Tropical Medicine,1,GB,Foreign
+2017,F4320311571,Laura and John Arnold Foundation,1,US,Foreign
+2017,F4320313476,International Growth Centre,1,GB,Foreign
+2017,F4320321800,Nederlandse Organisatie voor Wetenschappelijk Onderzoek,1,NL,Foreign
+2017,F4320322581,Vetenskapsrådet,1,SE,Foreign
+2017,F4320322971,Umeå Universitet,1,SE,Foreign
+2017,F4320324004,"Forskningsrådet om Hälsa, Arbetsliv och Välfärd",1,SE,Foreign
+2017,F4320334617,Social Sciences and Humanities Research Council of Canada,1,CA,Foreign
+2017,F4320337337,National Institute on Aging,1,US,Foreign
+2017,F4320337361,National Institute of Environmental Health Sciences,1,US,Foreign
+2018,F4320307855,World Bank Group,1,US,Foreign
+2018,F4320311904,Wellcome Trust,1,GB,Foreign
+2018,F4320318393,Deutsches Klimarechenzentrum,1,DE,Foreign
+2018,F4320319996,"Department for International Development, UK Government",1,GB,Foreign
+2018,F4320320300,European Commission,1,,Country unknown
+2018,F4320320324,University of Nottingham,1,GB,Foreign
+2018,F4320320875,Deutscher Akademischer Austauschdienst,1,DE,Foreign
+2018,F4320321001,National Natural Science Foundation of China,1,CN,Foreign
+2018,F4320321114,"Bundesministerium für Forschung, Technologie und Raumfahrt",1,DE,Foreign
+2018,F4320321784,"Kementerian Sains, Teknologi dan Inovasi",1,MY,Foreign
+2018,F4320322679,International Atomic Energy Agency,1,AT,Foreign
+2018,F4320325675,New Partnership for Africa's Development,1,ZA,Foreign
+2018,F4320326586,University of Nottingham Malaysia Campus,1,MY,Foreign
+2018,F4320327319,West African Science Service Centre on Climate Change and Adapted Land Use,1,GH,Domestic (Ghana)
+2018,F4320327323,African Academy of Sciences,1,KE,Foreign
+2018,F4320336118,Alliance for Accelerating Excellence in Science in Africa,1,KE,Foreign
+2019,F4320306372,Health Effects Institute,1,US,Foreign
+2019,F4320306650,China Medical Board,1,US,Foreign
+2019,F4320306875,American Physical Therapy Association,1,US,Foreign
+2019,F4320307783,Dow Chemical Company,1,US,Foreign
+2019,F4320309652,University of Michigan,1,US,Foreign
+2019,F4320310094,University of Washington,1,US,Foreign
+2019,F4320310609,Harvard T.H. Chan School of Public Health,1,US,Foreign
+2019,F4320315116,Institute for Health Metrics and Evaluation,1,US,Foreign
+2019,F4320319949,International Development Research Centre,1,CA,Foreign
+2019,F4320320671,National Research Foundation,1,ZA,Foreign
+2019,F4320320672,South African Medical Research Council,1,ZA,Foreign
+2019,F4320321001,National Natural Science Foundation of China,1,CN,Foreign
+2019,F4320321006,Grantová Agentura České Republiky,1,CZ,Foreign
+2019,F4320321108,Research Council of Finland,2,FI,Foreign
+2019,F4320321764,"Ministerio de Educación, Cultura y Deporte",1,ES,Foreign
+2019,F4320321838,"Secretaría de Estado de Investigacion, Desarrollo e Innovacion",1,ES,Foreign
+2019,F4320321976,Haridus- ja Teadusministeerium,1,EE,Foreign
+2019,F4320322120,National Research Foundation of Korea,1,KR,Foreign
+2019,F4320322885,NordForsk,1,NO,Foreign
+2019,F4320323149,National and Kapodistrian University of Athens,1,GR,Foreign
+2019,F4320323307,University of Ghana,1,GH,Domestic (Ghana)
+2019,F4320324041,Università degli Studi di Torino,1,IT,Foreign
+2019,F4320324717,Tartu Ülikool,1,EE,Foreign
+2019,F4320325015,Hengityssairauksien Tutkimussäätiö,1,FI,Foreign
+2019,F4320327319,West African Science Service Centre on Climate Change and Adapted Land Use,1,GH,Domestic (Ghana)
+2019,F4320332161,National Institutes of Health,1,US,Foreign
+2019,F4320332171,Directorate for Geosciences,1,US,Foreign
+2019,F4320334626,Medical Research Council,1,GB,Foreign
+2019,F4320334704,Australian Research Council,1,AU,Foreign
+2019,F4320334705,National Health and Medical Research Council,1,AU,Foreign
+2019,F4320334923,Instituto de Salud Carlos III,1,ES,Foreign
+2019,F4320335322,European Regional Development Fund,1,,Country unknown
+2019,F4320337356,Fogarty International Center,1,US,Foreign
+2019,F4320337361,National Institute of Environmental Health Sciences,2,US,Foreign
+2019,F4320337382,National Institute for Occupational Safety and Health,1,US,Foreign
+2020,F4320306875,American Physical Therapy Association,2,US,Foreign
+2020,F4320307856,World Health Organization,1,CH,Foreign
+2020,F4320309755,Univerzita Karlova v Praze,1,CZ,Foreign
+2020,F4320311293,Stockholm Environment Institute,1,SE,Foreign
+2020,F4320311904,Wellcome Trust,1,GB,Foreign
+2020,F4320319949,International Development Research Centre,1,CA,Foreign
+2020,F4320320004,British Academy,1,GB,Foreign
+2020,F4320320942,Danida Fellowship Centre,1,DK,Foreign
+2020,F4320320987,Curtin University of Technology,1,AU,Foreign
+2020,F4320321108,Research Council of Finland,2,FI,Foreign
+2020,F4320321585,Universidad Complutense de Madrid,1,ES,Foreign
+2020,F4320322885,NordForsk,1,NO,Foreign
+2020,F4320323299,Norges Forskningsråd,1,NO,Foreign
+2020,F4320323307,University of Ghana,1,GH,Domestic (Ghana)
+2020,F4320323397,"Biologian Laitos, Oulun Yliopisto",1,FI,Foreign
+2020,F4320323692,Oulun Yliopisto,2,FI,Foreign
+2020,F4320323867,"Tutkijakoulu, Oulun Yliopiston",1,FI,Foreign
+2020,F4320325015,Hengityssairauksien Tutkimussäätiö,2,FI,Foreign
+2020,F4320327422,Kwame Nkrumah University of Science and Technology,1,GH,Domestic (Ghana)
+2020,F4320327731,Oulun Yliopiston Tukisäätiö,1,FI,Foreign
+2020,F4320332161,National Institutes of Health,3,US,Foreign
+2020,F4320332181,National Oceanic and Atmospheric Administration,1,US,Foreign
+2020,F4320334626,Medical Research Council,3,GB,Foreign
+2020,F4320334631,Natural Environment Research Council,2,GB,Foreign
+2020,F4320334705,National Health and Medical Research Council,1,AU,Foreign
+2020,F4320334923,Instituto de Salud Carlos III,1,ES,Foreign
+2020,F4320337356,Fogarty International Center,3,US,Foreign
+2020,F4320337361,National Institute of Environmental Health Sciences,2,US,Foreign
+2021,F4320306076,National Science Foundation,1,US,Foreign
+2021,F4320306101,National Aeronautics and Space Administration,1,US,Foreign
+2021,F4320306113,U.S. Department of State,1,US,Foreign
+2021,F4320307856,World Health Organization,1,CH,Foreign
+2021,F4320307875,Styrelsen för Internationellt Utvecklingssamarbete,1,SE,Foreign
+2021,F4320309327,Google,1,US,Foreign
+2021,F4320311904,Wellcome Trust,2,GB,Foreign
+2021,F4320314731,UK Research and Innovation,2,GB,Foreign
+2021,F4320318328,Universities Space Research Association,1,US,Foreign
+2021,F4320319949,International Development Research Centre,1,CA,Foreign
+2021,F4320320671,National Research Foundation,1,ZA,Foreign
+2021,F4320322007,Ministry of Environment,1,KR,Foreign
+2021,F4320322120,National Research Foundation of Korea,2,KR,Foreign
+2021,F4320322573,Sultan Qaboos University,1,OM,Foreign
+2021,F4320323307,University of Ghana,3,GH,Domestic (Ghana)
+2021,F4320323782,Vlaamse Interuniversitaire Raad,1,BE,Foreign
+2021,F4320331563,VLIRUOS,1,BE,Foreign
+2021,F4320332161,National Institutes of Health,1,US,Foreign
+2021,F4320332377,Goddard Space Flight Center,1,US,Foreign
+2021,F4320334626,Medical Research Council,2,GB,Foreign
+2021,F4320334627,Engineering and Physical Sciences Research Council,3,GB,Foreign
+2021,F4320334704,Australian Research Council,1,AU,Foreign
+2021,F4320337356,Fogarty International Center,2,US,Foreign
+2021,F4320337361,National Institute of Environmental Health Sciences,2,US,Foreign
+2021,F4320337370,Office of International Science and Engineering,1,US,Foreign
+2021,F4320337382,National Institute for Occupational Safety and Health,1,US,Foreign
+2021,F4320337841,"Mailman School of Public Health, Columbia University",1,US,Foreign
+2022,F4320307856,World Health Organization,3,CH,Foreign
+2022,F4320308458,American Surgical Association Foundation,1,US,Foreign
+2022,F4320309170,Florida State University,1,US,Foreign
+2022,F4320311504,Robert Gordon University,1,GB,Foreign
+2022,F4320311904,Wellcome Trust,3,GB,Foreign
+2022,F4320319990,National Institute for Health and Care Research,1,GB,Foreign
+2022,F4320320300,European Commission,1,,Country unknown
+2022,F4320320835,Environmental Protection Agency,1,IE,Foreign
+2022,F4320320987,Curtin University of Technology,2,AU,Foreign
+2022,F4320321067,Public Health England,1,GB,Foreign
+2022,F4320321091,Coordenação de Aperfeiçoamento de Pessoal de Nível Superior,1,BR,Foreign
+2022,F4320321902,Ghana Education Trust Fund,1,GH,Domestic (Ghana)
+2022,F4320322323,King Fahd University of Petroleum and Minerals,1,SA,Foreign
+2022,F4320322626,Türkiye Bilimsel ve Teknolojik Araştırma Kurumu,1,TR,Foreign
+2022,F4320322870,Universiteit van die Vrystaat,1,ZA,Foreign
+2022,F4320323299,Norges Forskningsråd,2,NO,Foreign
+2022,F4320323307,University of Ghana,2,GH,Domestic (Ghana)
+2022,F4320324956,University of South Africa,1,ZA,Foreign
+2022,F4320325357,Anadolu Üniversitesi,1,TR,Foreign
+2022,F4320327422,Kwame Nkrumah University of Science and Technology,1,GH,Domestic (Ghana)
+2022,F4320332161,National Institutes of Health,1,US,Foreign
+2022,F4320334322,HORIZON EUROPE Framework Programme,1,,Country unknown
+2022,F4320334626,Medical Research Council,4,GB,Foreign
+2022,F4320334631,Natural Environment Research Council,1,GB,Foreign
+2022,F4320334705,National Health and Medical Research Council,2,AU,Foreign
+2022,F4320337337,National Institute on Aging,1,US,Foreign
+2022,F4320337338,"National Heart, Lung, and Blood Institute",1,US,Foreign
+2022,F4320337356,Fogarty International Center,1,US,Foreign
+2022,F4320337361,National Institute of Environmental Health Sciences,2,US,Foreign
+2022,F4320337534,National Institute on Minority Health and Health Disparities,1,US,Foreign
+2022,F7757660664,Health Data Research UK,1,GB,Foreign
+2023,F4320306076,National Science Foundation,1,US,Foreign
+2023,F4320309475,Northwestern University,1,US,Foreign
+2023,F4320310114,Zhongnan University of Economics and Law,1,CN,Foreign
+2023,F4320311904,Wellcome Trust,4,GB,Foreign
+2023,F4320314707,Government of the United Kingdom,1,GB,Foreign
+2023,F4320314731,UK Research and Innovation,1,GB,Foreign
+2023,F4320315977,Barts Charity,1,GB,Foreign
+2023,F4320316481,Global Challenges Research Fund,1,GB,Foreign
+2023,F4320319949,International Development Research Centre,1,CA,Foreign
+2023,F4320319990,National Institute for Health and Care Research,2,GB,Foreign
+2023,F4320320283,Imperial College London,2,GB,Foreign
+2023,F4320320883,Agence Nationale de la Recherche,1,FR,Foreign
+2023,F4320320987,Curtin University of Technology,1,AU,Foreign
+2023,F4320323299,Norges Forskningsråd,1,NO,Foreign
+2023,F4320323307,University of Ghana,1,GH,Domestic (Ghana)
+2023,F4320327422,Kwame Nkrumah University of Science and Technology,1,GH,Domestic (Ghana)
+2023,F4320332999,Horizon 2020 Framework Programme,1,,Country unknown
+2023,F4320334506,Canadian Institutes of Health Research,2,CA,Foreign
+2023,F4320334626,Medical Research Council,4,GB,Foreign
+2023,F4320334705,National Health and Medical Research Council,1,AU,Foreign
+2023,F4320337238,"Trường Đại học Kinh tế - Luật, Đại học Quốc gia Thành phố Hồ Chí Minh",1,VN,Foreign
+2023,F4320337338,"National Heart, Lung, and Blood Institute",1,US,Foreign
+2023,F4320337361,National Institute of Environmental Health Sciences,2,US,Foreign
+2023,F4320337370,Office of International Science and Engineering,1,US,Foreign
+2023,F4320337611,Eunice Kennedy Shriver National Institute of Child Health and Human Development,1,US,Foreign
+2023,F4320338462,European and Developing Countries Clinical Trials Partnership,1,NL,Foreign
+2024,F4320306076,National Science Foundation,2,US,Foreign
+2024,F4320306101,National Aeronautics and Space Administration,3,US,Foreign
+2024,F4320306113,U.S. Department of State,2,US,Foreign
+2024,F4320306137,Bill and Melinda Gates Foundation,2,US,Foreign
+2024,F4320307783,Dow Chemical Company,1,US,Foreign
+2024,F4320307856,World Health Organization,1,CH,Foreign
+2024,F4320309398,California Institute of Technology,1,US,Foreign
+2024,F4320309652,University of Michigan,1,US,Foreign
+2024,F4320310207,Carnegie Mellon University,1,US,Foreign
+2024,F4320310609,Harvard T.H. Chan School of Public Health,2,US,Foreign
+2024,F4320311749,Morgan State University,1,US,Foreign
+2024,F4320311904,Wellcome Trust,4,GB,Foreign
+2024,F4320317375,Clean Cooking Alliance,1,US,Foreign
+2024,F4320318270,Institut Mines-Télécom,1,FR,Foreign
+2024,F4320319949,International Development Research Centre,3,CA,Foreign
+2024,F4320319993,Leverhulme Trust,1,GB,Foreign
+2024,F4320320283,Imperial College London,1,GB,Foreign
+2024,F4320320300,European Commission,1,,Country unknown
+2024,F4320320331,Met Office,1,GB,Foreign
+2024,F4320320343,Cranfield University,1,GB,Foreign
+2024,F4320320671,National Research Foundation,3,ZA,Foreign
+2024,F4320320672,South African Medical Research Council,3,ZA,Foreign
+2024,F4320320883,Agence Nationale de la Recherche,2,FR,Foreign
+2024,F4320320924,Schweizerischer Nationalfonds zur Förderung der Wissenschaftlichen Forschung,1,CH,Foreign
+2024,F4320320987,Curtin University of Technology,1,AU,Foreign
+2024,F4320321048,AXA Research Fund,1,FR,Foreign
+2024,F4320321114,"Bundesministerium für Forschung, Technologie und Raumfahrt",3,DE,Foreign
+2024,F4320322676,University of Waterloo,1,CA,Foreign
+2024,F4320322870,Universiteit van die Vrystaat,1,ZA,Foreign
+2024,F4320323307,University of Ghana,5,GH,Domestic (Ghana)
+2024,F4320325746,Université Paris-Est Créteil Val-de-Marne,1,FR,Foreign
+2024,F4320327319,West African Science Service Centre on Climate Change and Adapted Land Use,2,GH,Domestic (Ghana)
+2024,F4320327323,African Academy of Sciences,1,KE,Foreign
+2024,F4320327422,Kwame Nkrumah University of Science and Technology,3,GH,Domestic (Ghana)
+2024,F4320327859,Hellenic Foundation for Research and Innovation,1,GR,Foreign
+2024,F4320328250,Worldwide Universities Network,1,GB,Foreign
+2024,F4320329158,African Union Commission,1,ET,Foreign
+2024,F4320330037,MRC-PHE Centre for Environment and Health,1,GB,Foreign
+2024,F4320330645,General Administration of Customs,2,CN,Foreign
+2024,F4320332161,National Institutes of Health,4,US,Foreign
+2024,F4320332162,Centers for Disease Control and Prevention,2,US,Foreign
+2024,F4320332375,Jet Propulsion Laboratory,1,US,Foreign
+2024,F4320332377,Goddard Space Flight Center,1,US,Foreign
+2024,F4320334626,Medical Research Council,4,GB,Foreign
+2024,F4320334631,Natural Environment Research Council,1,GB,Foreign
+2024,F4320334705,National Health and Medical Research Council,1,AU,Foreign
+2024,F4320334763,Leibniz-Gemeinschaft,1,DE,Foreign
+2024,F4320335322,European Regional Development Fund,1,,Country unknown
+2024,F4320337356,Fogarty International Center,5,US,Foreign
+2024,F4320337361,National Institute of Environmental Health Sciences,4,US,Foreign
+2024,F4320337382,National Institute for Occupational Safety and Health,3,US,Foreign
+2024,F4320338179,Leibniz-Institut für Troposphärenforschung,1,DE,Foreign

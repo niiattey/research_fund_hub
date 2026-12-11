@@ -1,0 +1,4 @@
+slice,total_works,works_with_funder,pct_with_funder,cov_2015_pct,cov_2024_pct,total_funder_links,pct_domestic,pct_foreign,pct_unknown_country
+Full set (all authors),17649,7060,40.0,45.7,34.7,26860,6.9,91.0,2.1
+<=20 authors,16799,6354,37.8,44.3,31.7,16013,10.9,86.6,2.5
+<=10 authors,14438,4780,33.1,38.8,26.8,10466,13.9,84.0,2.0

@@ -1,0 +1,31 @@
+topic_id,topic,n_works,hrcs_health_category,secondary_hrcs_category,coding_status,coding_notes
+T10091,Malaria Research and Control,1286,Infectious diseases,,AI-drafted; pending manual review,Parasitic infectious disease (official HRCS name: Infection)
+T10209,Global Maternal and Child Health,815,Reproductive health and childbirth,Generic health relevance,AI-drafted; pending manual review,Maternal/perinatal fits Reproductive health and childbirth; general child health spans Generic health relevance
+T10596,Child Nutrition and Water Access,615,Generic health relevance,Metabolic and endocrine,AI-drafted; pending manual review,WASH and general nutrition determinants; malnutrition/deficiencies may split with Metabolic and endocrine
+T10082,HIV/AIDS Research and Interventions,542,Infectious diseases,,AI-drafted; pending manual review,Viral infectious disease (official HRCS name: Infection)
+T11531,Healthcare Systems and Reforms,435,Generic health relevance,,AI-drafted; pending manual review,Cross-cutting health systems research
+T10600,Reproductive Health and Contraception,425,Reproductive health and childbirth,,AI-drafted; pending manual review,Family planning and reproductive health
+T10327,Adolescent Sexual and Reproductive Health,352,Reproductive health and childbirth,,AI-drafted; pending manual review,Sexual and reproductive health
+T10038,Tuberculosis Research and Epidemiology,352,Infectious diseases,,AI-drafted; pending manual review,HRCS codes tuberculosis under Infection (Infectious diseases) rather than Respiratory
+T10144,Blood Pressure and Hypertension Studies,233,Cardiovascular,,AI-drafted; pending manual review,Hypertension is Cardiovascular in HRCS
+T10554,Hemoglobinopathies and Related Disorders,227,Blood,Congenital disorders,AI-drafted; pending manual review,HRCS places sickle cell and thalassemia under Blood
+T11702,Parasitic Diseases Research and Treatment,225,Infectious diseases,,AI-drafted; pending manual review,Parasitic infectious diseases (official HRCS name: Infection)
+T11731,Global Health and Surgery,217,Generic health relevance,,AI-drafted; pending manual review,Cross-cutting surgical access and systems
+T10897,Antibiotic Use and Resistance,207,Infectious diseases,,AI-drafted; pending manual review,Antimicrobial stewardship and resistance (official HRCS name: Infection)
+T10147,Antibiotic Resistance in Bacteria,187,Infectious diseases,,AI-drafted; pending manual review,Bacterial AMR (official HRCS name: Infection)
+T10010,"Obesity, Physical Activity, Diet",156,Metabolic and endocrine,Generic health relevance,AI-drafted; pending manual review,HRCS places obesity under Metabolic and endocrine; general diet/activity fits Generic health relevance
+T10290,Pregnancy and preeclampsia studies,153,Reproductive health and childbirth,,AI-drafted; pending manual review,Obstetric complication
+T10340,Hepatitis B Virus Studies,152,Infectious diseases,,AI-drafted; pending manual review,HRCS codes viral hepatitis under Infection (Infectious diseases)
+T10146,Cervical Cancer and HPV Research,144,Cancer and neoplasms,Infectious diseases,AI-drafted; pending manual review,Primary neoplasm focus; HPV etiology links to Infectious diseases (HRCS: Infection)
+T11316,Mycobacterium research and diagnosis,138,Infectious diseases,,AI-drafted; pending manual review,Mycobacterial pathogens (TB/Buruli ulcer/leprosy; HRCS: Infection)
+T10272,Mental Health Treatment and Access,138,Mental health,,AI-drafted; pending manual review,Mental health services and interventions
+T10452,Iron Metabolism and Disorders,130,Blood,Metabolic and endocrine,AI-drafted; pending manual review,Iron-deficiency anaemia is Blood in HRCS; iron homeostasis touches Metabolic and endocrine
+T11446,Mobile Health and mHealth Applications,126,Generic health relevance,,AI-drafted; pending manual review,Cross-cutting digital health delivery
+T10453,Maternal and Perinatal Health Interventions,125,Reproductive health and childbirth,,AI-drafted; pending manual review,Maternal and perinatal care
+T10979,Breastfeeding Practices and Influences,123,Reproductive health and childbirth,Generic health relevance,AI-drafted; pending manual review,Lactation/postpartum fits Reproductive health and childbirth; infant nutrition spans Generic health relevance
+T10381,Ophthalmology and Visual Impairment Studies,122,Eye,,AI-drafted; pending manual review,Ophthalmic and vision disorders
+T13544,Women's cancer prevention and management,122,Cancer and neoplasms,,AI-drafted; pending manual review,Breast/gynaecological oncology prevention and care
+T10140,Food composition and properties,120,Generic health relevance,,AI-drafted; pending manual review,General nutrition/food science without single disease target
+T10118,SARS-CoV-2 and COVID-19 Research,119,Infectious diseases,,AI-drafted; pending manual review,HRCS codes COVID-19 under Infection (Infectious diseases)
+T10027,"Diabetes, Cardiovascular Risks, and Lipoproteins",119,Metabolic and endocrine,Cardiovascular,AI-drafted; pending manual review,Dual cardiometabolic topic suitable for HRCS proportional apportioning
+T10629,Health Policy Implementation Science,119,Generic health relevance,,AI-drafted; pending manual review,Cross-cutting health policy and implementation
