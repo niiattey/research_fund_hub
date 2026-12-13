@@ -80,7 +80,11 @@ def get(path: str, params: dict | None = None, retries: int = 6) -> dict:
 
     url = f"{BASE_URL}/{path.lstrip('/')}"
     for attempt in range(retries):
-        r = _session.get(url, params=params, timeout=90)
+        try:
+            r = _session.get(url, params=params, timeout=90)
+        except requests.exceptions.RequestException:   # dropped connection, timeout, etc.
+            time.sleep(2 ** attempt)
+            continue
         if r.status_code == 200:
             data = r.json()
             n_calls += 1

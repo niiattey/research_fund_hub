@@ -1,4 +1,4 @@
-slice,total_works,works_with_funder,pct_with_funder,cov_2015_pct,cov_2024_pct,total_funder_links,pct_domestic,pct_foreign,pct_unknown_country
-Full set (all authors),17649,7060,40.0,45.7,34.7,26860,6.9,91.0,2.1
-<=20 authors,16799,6354,37.8,44.3,31.7,16013,10.9,86.6,2.5
-<=10 authors,14438,4780,33.1,38.8,26.8,10466,13.9,84.0,2.0
+slice,total_works,works_with_funder,pct_with_funder,cov_2015_pct,cov_2026_pct,total_funder_links,pct_domestic,pct_foreign,pct_unknown_country
+Full set (all authors),25520,9558,37.5,45.7,30.3,35205,7.4,90.4,2.2
+<=20 authors,24189,8495,35.1,44.3,27.6,21183,11.5,85.9,2.7
+<=10 authors,20547,6238,30.4,38.8,22.8,13598,14.7,83.1,2.2

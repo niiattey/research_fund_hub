@@ -1,16 +1,16 @@
 funder_id,funder_name,country_code,origin,n_works
-F4320334626,Medical Research Council,GB,Foreign,18
-F4320311904,Wellcome Trust,GB,Foreign,15
-F4320337361,National Institute of Environmental Health Sciences,US,Foreign,15
-F4320323307,University of Ghana,GH,Domestic (Ghana),13
-F4320337356,Fogarty International Center,US,Foreign,12
-F4320332161,National Institutes of Health,US,Foreign,11
-F4320319949,International Development Research Centre,CA,Foreign,7
+F4320311904,Wellcome Trust,GB,Foreign,37
+F4320337361,National Institute of Environmental Health Sciences,US,Foreign,25
+F4320323307,University of Ghana,GH,Domestic (Ghana),24
+F4320332161,National Institutes of Health,US,Foreign,24
+F4320334626,Medical Research Council,GB,Foreign,21
+F4320337356,Fogarty International Center,US,Foreign,16
+F4320306101,National Aeronautics and Space Administration,US,Foreign,12
+F4320327422,Kwame Nkrumah University of Science and Technology,GH,Domestic (Ghana),9
+F4320319949,International Development Research Centre,CA,Foreign,9
+F4320306076,National Science Foundation,US,Foreign,9
+F4320314731,UK Research and Innovation,GB,Foreign,9
+F4320320671,National Research Foundation,ZA,Foreign,7
 F4320307856,World Health Organization,CH,Foreign,7
-F4320334705,National Health and Medical Research Council,AU,Foreign,6
-F4320327422,Kwame Nkrumah University of Science and Technology,GH,Domestic (Ghana),6
-F4320306076,National Science Foundation,US,Foreign,5
-F4320320987,Curtin University of Technology,AU,Foreign,5
-F4320320671,National Research Foundation,ZA,Foreign,5
-F4320337382,National Institute for Occupational Safety and Health,US,Foreign,5
-F4320321114,"Bundesministerium für Forschung, Technologie und Raumfahrt",DE,Foreign,4
+F4320334705,National Health and Medical Research Council,AU,Foreign,7
+F4320327319,West African Science Service Centre on Climate Change and Adapted Land Use,GH,Domestic (Ghana),6

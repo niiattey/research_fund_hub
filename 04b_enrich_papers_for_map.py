@@ -10,14 +10,15 @@ import json
 from pathlib import Path
 import pandas as pd
 import oa
+from common import RECENT_SPAN, YEAR_SPAN
 
 OUT = Path("outputs")
 MAP_JSON = OUT / "map_data.json"
 data = json.loads(MAP_JSON.read_text(encoding="utf-8"))
 
 AIR_TOPICS = "|".join(t["id"] for t in data["datasets"]["air_climate"]["topics"])
-HEALTH_BASE = "authorships.institutions.country_code:GH,primary_topic.domain.id:4,publication_year:2015-2024"
-AIR_BASE = f"authorships.institutions.country_code:GH,primary_topic.id:{AIR_TOPICS},publication_year:2015-2024"
+HEALTH_BASE = f"authorships.institutions.country_code:GH,primary_topic.domain.id:4,publication_year:{YEAR_SPAN}"
+AIR_BASE = f"authorships.institutions.country_code:GH,primary_topic.id:{AIR_TOPICS},publication_year:{YEAR_SPAN}"
 SELECT_WORKS = "id,display_name,publication_year,cited_by_count,doi,open_access,primary_topic,funders"
 
 
@@ -49,7 +50,7 @@ def fetch_works(filter_str: str, per_page: int = 20, sort: str = "cited_by_count
 
 print("1. Fetching featured Ghana Health Sciences papers (<=20 authors, funded) ...")
 health_featured_cited = fetch_works(f"{HEALTH_BASE},authors_count:<21,funders.id:!null", per_page=20, sort="cited_by_count:desc")
-health_featured_recent = fetch_works(f"{HEALTH_BASE},authors_count:<21,funders.id:!null,publication_year:2023-2024", per_page=15, sort="cited_by_count:desc")
+health_featured_recent = fetch_works(f"{HEALTH_BASE},authors_count:<21,funders.id:!null,publication_year:{RECENT_SPAN}", per_page=15, sort="cited_by_count:desc")
 seen = set()
 health_papers = []
 for w in health_featured_cited + health_featured_recent:
@@ -59,7 +60,7 @@ for w in health_featured_cited + health_featured_recent:
 
 print("2. Fetching featured Ghana Air Pollution & Climate-Health papers ...")
 air_cited = fetch_works(AIR_BASE, per_page=25, sort="cited_by_count:desc")
-air_recent = fetch_works(f"{AIR_BASE},publication_year:2023-2024", per_page=15, sort="cited_by_count:desc")
+air_recent = fetch_works(f"{AIR_BASE},publication_year:{RECENT_SPAN}", per_page=15, sort="cited_by_count:desc")
 seen_air = set()
 air_papers = []
 for w in air_cited + air_recent:

@@ -8,6 +8,7 @@ Then open docs/index.html in a browser or publish docs/ via GitHub Pages.
 """
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -15,7 +16,7 @@ DATA_PATH = ROOT / "outputs" / "map_data.json"
 OUT_HTML = ROOT / "docs" / "index.html"
 OUT_HTML.parent.mkdir(exist_ok=True)
 
-# Complete lookup for all 109 codes in outputs/map_data.json:
+# Lookup for every funder country code in outputs/map_data.json (the build stops if one is missing):
 # ISO-2 -> (ISO-3166 numeric ID string for world-atlas/countries-110m.json, Name, [lon, lat])
 COUNTRY_META = {
     "AE": ("784", "United Arab Emirates", [54.37, 24.45]),
@@ -90,6 +91,12 @@ COUNTRY_META = {
     "MW": ("454", "Malawi", [34.30, -13.25]),
     "MX": ("484", "Mexico", [-102.55, 23.63]),
     "MY": ("458", "Malaysia", [101.98, 4.21]),
+    "NA": ("516", "Namibia", [17.08, -22.56]),
+    "DO": ("214", "Dominican Republic", [-70.16, 18.74]),
+    "GF": ("254", "French Guiana", [-53.13, 3.93]),
+    "HN": ("340", "Honduras", [-86.24, 15.20]),
+    "LI": ("438", "Liechtenstein", [9.55, 47.17]),
+    "UZ": ("860", "Uzbekistan", [64.59, 41.38]),
     "NG": ("566", "Nigeria", [8.68, 9.08]),
     "NL": ("528", "Netherlands", [5.29, 52.13]),
     "NO": ("578", "Norway", [8.47, 60.47]),
@@ -146,15 +153,42 @@ if missing:
 
 EMBEDDED_JSON = json.dumps(data, separators=(",", ":"))
 
+# Figures quoted in the page's static text come from the data, not typed by hand,
+# so they cannot drift from map_data.json.
+_h, _a = data["datasets"]["health"], data["datasets"]["air_climate"]
+_years = data["years"]
+_cov = {r["year"]: r for r in _h["coverage_by_year"]}
+_y0, _y1 = _years[0], _years[-1]
+_cap = {r["slice"]: r for r in data["benchmarks"]["author_cap"]}
+_full, _le20, _le10 = _cap["Full set (all authors)"], _cap["<=20 authors"], _cap["<=10 authors"]
+TEXT_FIGURES = {
+    "__HEALTH_WORKS__": f"{_h['total_works']:,}",
+    "__AIR_WORKS__": f"{_a['total_works']:,}",
+    "__Y0__": str(_y0),
+    "__Y1__": str(_y1),
+    "__PERIOD__": f"{_y0}–{_y1}",
+    "__RECENT__": f"{_y1 - 1}–{_y1}",
+    "__FUNDED_Y0__": f"{_cov[_y0]['funded']:,}",
+    "__FUNDED_Y1__": f"{_cov[_y1]['funded']:,}",
+    "__FUNDED_X__": f"{_cov[_y1]['funded'] / _cov[_y0]['funded']:.1f}",
+    "__NOFUND_Y0__": f"{_cov[_y0]['total'] - _cov[_y0]['funded']:,}",
+    "__NOFUND_Y1__": f"{_cov[_y1]['total'] - _cov[_y1]['funded']:,}",
+    "__BIG_WORKS_PCT__": f"{100 * (_full['total_works'] - _le20['total_works']) / _full['total_works']:.1f}",
+    "__BIG_LINKS_PCT__": f"{100 * (_full['total_funder_links'] - _le20['total_funder_links']) / _full['total_funder_links']:.1f}",
+    "__LE10_FOREIGN__": f"{_le10['pct_foreign']:.1f}",
+    "__AIR_LE20_FOREIGN__": f"{_a['le20_summary']['pct_foreign']:.1f}",
+}
+
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Who Funds Ghana's Health Research? — Interactive OpenAlex Landscape (2015–2024)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' >         <defs><clipPath id='gh-clip'><path d='M42.7,1.8L42.0,4.8L46.0,9.9L46.0,17.0L46.9,24.6L49.3,28.2L47.2,36.9L48.0,41.7L50.5,47.9L52.7,51.2L37.6,56.9L32.3,60.2L23.6,63L15.1,60.3L15.5,56.5L11.3,48.1L13.8,37.2L17.9,29.1L15.3,15.2L14.0,7.9L14.3,2.3L30.9,1.9L35.2,2.6L38.3,1Z'/></clipPath></defs>         <g clip-path='url(%23gh-clip)'>           <rect x='0' y='0' width='64' height='21.3' fill='%23ce1126'/>           <rect x='0' y='21.3' width='64' height='21.4' fill='%23fcd116'/>           <rect x='0' y='42.7' width='64' height='21.3' fill='%23006b3f'/>           <path d='M31 25.2l2.2 6.6h7l-5.6 4.1 2.1 6.7-5.7-4.1-5.7 4.1 2.1-6.7-5.6-4.1h7z' fill='%23000'/>         </g>         <path d='M42.7,1.8L42.0,4.8L46.0,9.9L46.0,17.0L46.9,24.6L49.3,28.2L47.2,36.9L48.0,41.7L50.5,47.9L52.7,51.2L37.6,56.9L32.3,60.2L23.6,63L15.1,60.3L15.5,56.5L11.3,48.1L13.8,37.2L17.9,29.1L15.3,15.2L14.0,7.9L14.3,2.3L30.9,1.9L35.2,2.6L38.3,1Z' fill='none' stroke='%230f172a' stroke-width='1.2' stroke-linejoin='round'/>       </svg>" />
+<title>Who Funds Ghana's Health Research? — Interactive OpenAlex Landscape (__PERIOD__)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <style>
@@ -164,8 +198,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     --surface-soft: #f1f5f9;
     --border: #e2e8f0;
     --ink: #0f172a;
-    --ink-muted: #475569;
-    --ink-subtle: #64748b;
+    --ink-muted: #0f172a;
+    --ink-subtle: #0f172a;
     --accent: #1d4ed8;
     --accent-soft: #eff6ff;
     --ghana: #059669;
@@ -186,6 +220,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 1380px; margin: 0 auto; padding: 24px 24px 56px; }
+  .title-block { display: flex; align-items: center; gap: 16px; }
+  .gh-logo { width: 64px; height: 64px; flex: none; }
+  @media (max-width: 600px) { .gh-logo { width: 44px; height: 44px; } }
 
   /* Header */
   header {
@@ -211,8 +248,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     margin-bottom: 8px;
   }
   h1 {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: clamp(26px, 3vw, 36px);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: clamp(26px, 3vw, 34px);
     font-weight: 600;
     margin: 0 0 6px;
     letter-spacing: -0.02em;
@@ -296,20 +333,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .seg-badge.alert { background: #fef3c7; color: #92400e; }
   .seg-btn.active .seg-badge.alert { background: #f59e0b; color: #0f172a; }
 
-  /* Domain Blind-Spot Banner */
-  .blindspot-banner {
-    display: none;
-    background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
-    border: 1px solid #fcd34d;
-    border-radius: var(--radius);
-    padding: 13px 16px;
-    margin-bottom: 16px;
-    font-size: 13.5px;
-    color: #78350f;
-  }
-  .blindspot-banner.visible { display: flex; gap: 12px; align-items: flex-start; }
-  .blindspot-banner strong { color: #451a03; }
-
   /* KPI Strip */
   .kpis {
     display: grid;
@@ -336,7 +359,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .kpi-value {
     font-size: 27px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.15;
     color: var(--ink);
@@ -609,6 +632,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     font-size: 12.5px;
   }
   .funder-item a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .search-section-label {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--ink-subtle); margin: 12px 0 6px;
+  }
+  .funder-hit { cursor: pointer; }
+  .funder-hit:hover { background: #f8fafc; }
+  .funder-hit-country { display: block; font-size: 11.5px; color: var(--ink-subtle); font-weight: 400; }
   .funder-item a:hover { color: var(--accent); text-decoration: underline; }
   .funder-right { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .funder-count { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -713,6 +743,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .panel-note h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); }
   .panel-note ul { margin: 8px 0 0; padding-left: 18px; }
   .panel-note li { margin-bottom: 5px; }
+  .panel-note .method-note { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--ink-subtle); }
+  #tab-lag .panel-note { font-size: 15px; line-height: 1.6; padding: 20px 22px; }
+  #tab-lag .panel-note h3 { font-size: 17px; margin-bottom: 10px; }
+  #tab-lag .panel-note h4 { font-size: 15px; color: var(--ink); margin: 16px 0 4px; }
+  #tab-lag .panel-note p { margin: 0 0 10px; }
+  #tab-lag .panel-note li { margin-bottom: 8px; }
+  .chart-title { margin: 0 0 2px; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .chart-sub { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-subtle); }
+  .reasons-block { margin-top: 18px; padding: 18px 22px; background: var(--surface-soft); border-radius: 11px; font-size: 14.5px; line-height: 1.6; color: var(--ink-muted); }
+  .reasons-block h4 { margin: 0 0 10px; font-size: 16px; color: var(--ink); }
+  .reason-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .reasons-intro { margin: 0 0 10px; }
+  @media (max-width: 760px) { .reason-grid { grid-template-columns: 1fr; gap: 10px; } }
+  .reason-grid strong { color: var(--ink); }
+  .reasons-block .method-note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--ink-subtle); }
+  .panel-grid { align-items: start; }
 
   table.clean {
     width: 100%;
@@ -764,13 +810,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <div class="kicker">OpenAlex Health Research Funding Landscape · Proof of Concept</div>
-      <h1>Who Funds Ghana's Health Research?</h1>
-      <p class="subtitle">
-        An interactive map of funder geography, coverage gaps, collaboration sensitivity, and award-record completeness
-        for Ghana-affiliated health &amp; air-pollution/climate research in OpenAlex (2015–2024).
-      </p>
+    <div class="title-block">
+      <svg class="gh-logo" viewBox="0 0 64 64" role="img" aria-label="Map of Ghana">
+        <defs><clipPath id="gh-clip"><path d="M42.7,1.8L42.0,4.8L46.0,9.9L46.0,17.0L46.9,24.6L49.3,28.2L47.2,36.9L48.0,41.7L50.5,47.9L52.7,51.2L37.6,56.9L32.3,60.2L23.6,63L15.1,60.3L15.5,56.5L11.3,48.1L13.8,37.2L17.9,29.1L15.3,15.2L14.0,7.9L14.3,2.3L30.9,1.9L35.2,2.6L38.3,1Z"/></clipPath></defs>
+        <g clip-path="url(#gh-clip)">
+          <rect x="0" y="0" width="64" height="21.3" fill="#ce1126"/>
+          <rect x="0" y="21.3" width="64" height="21.4" fill="#fcd116"/>
+          <rect x="0" y="42.7" width="64" height="21.3" fill="#006b3f"/>
+          <path d="M31 25.2l2.2 6.6h7l-5.6 4.1 2.1 6.7-5.7-4.1-5.7 4.1 2.1-6.7-5.6-4.1h7z" fill="#000"/>
+        </g>
+        <path d="M42.7,1.8L42.0,4.8L46.0,9.9L46.0,17.0L46.9,24.6L49.3,28.2L47.2,36.9L48.0,41.7L50.5,47.9L52.7,51.2L37.6,56.9L32.3,60.2L23.6,63L15.1,60.3L15.5,56.5L11.3,48.1L13.8,37.2L17.9,29.1L15.3,15.2L14.0,7.9L14.3,2.3L30.9,1.9L35.2,2.6L38.3,1Z" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="kicker">OpenAlex Health Research Funding Landscape · Proof of Concept</div>
+        <h1>Who Funds Ghana's Health Research?</h1>
+        <p class="subtitle">
+          An interactive map of funder geography, coverage gaps, and collaboration sensitivity
+          for Ghana-affiliated health &amp; air-pollution/climate research in OpenAlex (__PERIOD__).
+        </p>
+      </div>
     </div>
     <div class="author-links">
       <a class="pill-link" href="https://niiattey.github.io/personal_page/" target="_blank" rel="noopener">Patrick Attey-Yeboah · UCC</a>
@@ -783,26 +841,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <div class="segmented" role="tablist" aria-label="Dataset selector">
       <button class="seg-btn active" id="btn-ds-health" data-ds="health">
         All Ghana Health Sciences
-        <span class="seg-badge">17,801 works · Domain 4</span>
+        <span class="seg-badge">__HEALTH_WORKS__ works · Domain 4</span>
       </button>
       <button class="seg-btn" id="btn-ds-air" data-ds="air_climate">
         Air Pollution &amp; Climate Health
-        <span class="seg-badge alert">266 works · Domain 3 Blind Spot</span>
+        <span class="seg-badge alert">__AIR_WORKS__ works · Domain 3 Blind Spot</span>
       </button>
     </div>
     <div style="font-size:12.5px; color:var(--ink-subtle);">
       Click any country on the map or in the leaderboard to inspect its top funders in OpenAlex.
-    </div>
-  </div>
-
-  <div class="blindspot-banner" id="blindspot-banner">
-    <div style="font-size:18px; line-height:1.1;">&#9888;&#65039;</div>
-    <div>
-      <strong>OpenAlex Domain-Boundary Discovery:</strong> Every one of OpenAlex's 9 Air Pollution &amp; Climate-Health topics
-      (including <em>Air Quality and Health Impacts</em> [T10190] and <em>Climate Change and Health Impacts</em> [T11244]) sits in
-      <strong>Physical Sciences (Domain 3)</strong>—meaning a Health Sciences (Domain 4) filter misses 100% of them.
-      Ghana's output here grew <strong>16&times;</strong> from 4 works (2015) to 67 (2024), yet only <strong>37.6%</strong> name a funder
-      and <strong>90.8%</strong> of funder links are foreign (<strong>89.8%</strong> even after excluding &gt;20-author papers).
     </div>
   </div>
 
@@ -812,11 +859,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <div class="card">
       <div class="map-toolbar">
         <div class="toolbar-group">
-          <button class="btn-sm active" id="btn-all-years">All (2015–2024)</button>
+          <button class="btn-sm active" id="btn-all-years">All (__PERIOD__)</button>
           <div class="year-slider-wrap">
             <button class="btn-sm" id="btn-play" style="padding:3px 8px;">&#9654; Play</button>
-            <input type="range" id="year-slider" min="2015" max="2024" value="2024" step="1" aria-label="Year slider" />
-            <span class="year-badge" id="year-label">2015–2024</span>
+            <input type="range" id="year-slider" min="__Y0__" max="__Y1__" value="__Y1__" step="1" aria-label="Year slider" />
+            <span class="year-badge" id="year-label">__PERIOD__</span>
           </div>
         </div>
         <div class="toolbar-group">
@@ -850,8 +897,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <aside class="card inspector">
       <div class="inspector-head">
         <h2 id="inspector-title">Top Funder Countries</h2>
-        <p id="inspector-sub">Ranked by funder–work links to Ghana (2015–2024)</p>
-        <input type="text" class="search-box" id="country-search" placeholder="Filter 108 countries (e.g. United Kingdom, Kenya)..." />
+        <p id="inspector-sub">Ranked by funder–work links to Ghana (__PERIOD__)</p>
+        <input type="text" class="search-box" id="country-search" placeholder="Search countries or funders (e.g. United Kingdom, Wellcome)..." aria-label="Search funder countries or funding institutions" />
       </div>
       <div class="inspector-body" id="inspector-body"></div>
     </aside>
@@ -859,27 +906,38 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   <section class="card tabs-card">
     <div class="tab-bar" role="tablist">
-      <button class="tab-btn active" data-tab="lag">1. Coverage &amp; Kenya/Global Lag Check</button>
+      <button class="tab-btn active" data-tab="lag">1. Funding Coverage Trend</button>
       <button class="tab-btn" data-tab="sensitivity">2. Large-Collaboration Sensitivity</button>
-      <button class="tab-btn" data-tab="awards">3. Award Record Completeness</button>
-      <button class="tab-btn" data-tab="hrcs">4. Seed HRCS Topic Crosswalk</button>
-      <button class="tab-btn" data-tab="papers">5. Read Papers on OpenAlex &#8599;</button>
+      <button class="tab-btn" data-tab="hrcs">3. Seed HRCS Topic Crosswalk</button>
+      <button class="tab-btn" data-tab="papers">4. Read Papers on OpenAlex &#8599;</button>
     </div>
 
     <div class="tab-panel active" id="tab-lag">
       <div class="panel-grid">
-        <div id="chart-lag"></div>
-        <div class="panel-note">
-          <h3>Is Ghana's falling funded share just a metadata lag?</h3>
-          <p>
-            Works naming a funder in Ghana actually <strong>more than doubled</strong> (430 in 2015 &rarr; 974 in 2024),
-            but works with no recorded funder grew even faster (520 &rarr; 1,842).
-          </p>
-          <ul>
-            <li><strong>2023–2024 dip is partly lag:</strong> Kenya dropped 9.3 points (52.9% &rarr; 43.6%) between 2022 and 2024.</li>
-            <li><strong>2018–2022 divergence is Ghana-specific:</strong> Ghana slid from 45.5% to 38.3% while both Kenya (49.2% &rarr; 52.9%) and Global Health (17.7% &rarr; 23.9%) rose. Cause remains open pending journal/article-type checks.</li>
-          </ul>
+        <div class="chart-col">
+          <h3 class="chart-title">Share of papers that name at least one funder</h3>
+          <p class="chart-sub">Any funder, Ghanaian or foreign. Ghana-affiliated vs. all Health Sciences papers worldwide, __PERIOD__. Shaded years are still incomplete.</p>
+          <div id="chart-lag"></div>
         </div>
+        <div class="panel-note">
+          <h3>Why is Ghana's funded share falling?</h3>
+          <p>
+            The number of Ghana papers naming a funder grew <strong>__FUNDED_X__&times;</strong>, from __FUNDED_Y0__ in __Y0__ to __FUNDED_Y1__ in __Y1__.
+            But papers with no funder recorded grew even faster, from __NOFUND_Y0__ to __NOFUND_Y1__, so the share went down.
+          </p>
+        </div>
+      </div>
+      <div class="reasons-block">
+        <h4>Possible reasons</h4>
+        <p class="reasons-intro">A paper with no funder in OpenAlex is not necessarily unfunded; it means no funder was recorded.</p>
+        <div class="reason-grid">
+          <div><strong>Funding is not captured.</strong> OpenAlex does not read the paper itself. It takes funding from the metadata publishers send to Crossref, and it can only match funders in its registry. If a journal does not send the funding statement, or the funder is not listed (the Clean Air Fund, for example), the funder is lost.</div>
+          <div><strong>Recent papers are not linked yet.</strong> Funding for the newest papers is often added months after publication, so the __RECENT__ values (shaded) will likely rise. __Y1__ is also still in progress: the data were retrieved in December __Y1__. The global share also fell over the same two years, which points to indexing lag rather than a real change.</div>
+        </div>
+        <p class="method-note">
+          <strong>Methodology note:</strong> Funder shares elsewhere on this page count funder–paper links, so a paper with three funders counts once for each.
+          97.3% of "domestic" Ghanaian links are universities rather than national health research funders.
+        </p>
       </div>
     </div>
 
@@ -890,24 +948,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <h3>Do mega-consortia explain foreign dominance?</h3>
           <p>
             Papers with <strong>&gt;20 authors</strong> (e.g. Global Burden of Disease &amp; AMR studies) are only
-            <strong>4.8%</strong> of Ghana's health works yet generate <strong>40.4%</strong> of all funder–work links.
+            <strong>__BIG_WORKS_PCT__%</strong> of Ghana's health works yet generate <strong>__BIG_LINKS_PCT__%</strong> of all funder–work links.
           </p>
           <ul>
-            <li>Capping at <strong>&le;20 authors</strong> moves University of Ghana to #1 ahead of NIH (883 vs. 788 links).</li>
-            <li>Even at <strong>&le;10 authors</strong>, foreign funders still hold <strong>84.0%</strong> of links (and <strong>89.8%</strong> in Air Pollution &amp; Climate Health at &le;20 authors).</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="tab-panel" id="tab-awards">
-      <div class="panel-grid">
-        <div id="chart-awards"></div>
-        <div class="panel-note">
-          <h3>Where `/awards` data are rich—and where they are blank</h3>
-          <ul>
-            <li><strong>215 Ghanaian-funder awards:</strong> <strong>0.0%</strong> have amount, USD amount, start year, lead PI, or awarded institution (`[]`). Their 94.9% output link rate is built in because they are extracted from paper acknowledgments.</li>
-            <li><strong>585 awards held by Ghanaian institutions:</strong> <strong>86.0%</strong> carry `amount_usd` (290 `usd_native`, 211 `daily_rate`, 2 `annual_average`), <strong>99.8%</strong> have lead PI—but only <strong>19.0%</strong> link to any paper and only <strong>24.3%</strong> populate `recipient_countries`.</li>
+            <li>Capping at <strong>&le;20 authors</strong> moves University of Ghana to #1 ahead of NIH (1,215 vs. 1,092 links).</li>
+            <li>Even at <strong>&le;10 authors</strong>, foreign funders still hold <strong>__LE10_FOREIGN__%</strong> of links (and <strong>__AIR_LE20_FOREIGN__%</strong> in Air Pollution &amp; Climate Health at &le;20 authors).</li>
           </ul>
         </div>
       </div>
@@ -945,17 +990,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </section>
 
   <footer>
-    <div>
-      <strong>Methodology note:</strong> Funder shares count funder–work links (a paper with 3 funders counts once per funder).
-      "No funder" means unrecorded in OpenAlex, not unfunded. 97.3% of "domestic" Ghanaian links come from universities rather than national health research funders.
-    </div>
-    <div>Generated from live OpenAlex API (Dec 2026) · MIT License</div>
+    <div>Independent project, not affiliated with or endorsed by OpenAlex. Data from the OpenAlex API (CC0), retrieved Dec 2026 · MIT License</div>
   </footer>
 </div>
 
 <script>
 const APP_DATA = __EMBEDDED_JSON__;
 const GHANA_COORDS = [-0.187, 5.6037]; // Accra, Ghana
+const Y0 = APP_DATA.years[0], Y1 = APP_DATA.years[APP_DATA.years.length - 1];
+const PERIOD = `${Y0}–${Y1}`;
 
 const state = {
   datasetKey: "health",
@@ -1029,11 +1072,14 @@ function getActiveTotals(ds) {
 function renderKPIs() {
   const ds = getDataset();
   const t = getActiveTotals(ds);
-  const periodLabel = state.year === "all" ? "2015–2024" : String(state.year);
+  const periodLabel = state.year === "all" ? PERIOD : String(state.year);
+  const capPcts = APP_DATA.benchmarks.author_cap.map((r) => Number(r.pct_foreign));
   const foreignSub =
     state.datasetKey === "health"
-      ? `${fmt(t.foreign)} of ${fmt(t.totalLinks)} links (84%–91% across author caps)`
-      : `${fmt(t.foreign)} of ${fmt(t.totalLinks)} links (89.8% even for &le;20 authors)`;
+      ? `${fmt(t.foreign)} of ${fmt(t.totalLinks)} links (${Math.round(Math.min(...capPcts))}%–${Math.round(Math.max(...capPcts))}% across author caps)`
+      : `${fmt(t.foreign)} of ${fmt(t.totalLinks)} links (${ds.le20_summary.pct_foreign}% even for &le;20 authors)`;
+  const nCountries = Object.keys(ds.countries).filter((k) => k !== "EU_UNKNOWN" && k !== "EU").length;
+  document.getElementById("country-search").placeholder = `Search ${nCountries} countries or ${fmt((ds.funders || []).length)} funders (e.g. United Kingdom, Wellcome)...`;
   const domSub =
     state.datasetKey === "health"
       ? `${fmt(t.domestic)} links &middot; 97.3% from universities`
@@ -1235,15 +1281,63 @@ function buildSparklineSVG(byYear, color) {
       ${vals.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${color}"><title>${years[i]}: ${fmt(v)} links</title></circle>`).join("")}
     </svg>
     <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-subtle);margin-bottom:12px;">
-      <span>2015 (${fmt(vals[0])})</span><span>Peak: ${fmt(maxV)}</span><span>2024 (${fmt(vals[vals.length - 1])})</span>
+      <span>${Y0} (${fmt(vals[0])})</span><span>Peak: ${fmt(maxV)}</span><span>${Y1} (${fmt(vals[vals.length - 1])})</span>
     </div>
   `;
+}
+
+function esc(text) {
+  return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function funderLinks(f) {
+  if (state.year === "all") return f.links;
+  return f.by_year[String(state.year)] || 0;
+}
+
+// Funding institutions whose name matches the search text (case-insensitive), most links first.
+function renderFunderMatches(ds, q) {
+  if (q.length < 2) return "";
+  // Match the full name or any OpenAlex alternate name (acronyms like NIH, NIEHS, USAID).
+  // Short queries (<=5 letters) must match a whole alternate name or word, so "nih"
+  // finds NIH but not every name that merely contains those letters.
+  const words = (text) => text.toLowerCase().split(/[^a-z0-9&]+/).filter(Boolean);
+  const matchAlias = (f) => {
+    const aliases = (f.aka || "").split(" | ").filter(Boolean);
+    return aliases.find((a) => (q.length <= 5 ? a.toLowerCase() === q || words(a).includes(q) : a.toLowerCase().includes(q)));
+  };
+  const hits = (ds.funders || [])
+    .map((f) => ({ f, nameHit: q.length <= 3 ? words(f.name).some((w) => w.startsWith(q)) : f.name.toLowerCase().includes(q), alias: matchAlias(f) }))
+    .filter((h) => (h.nameHit || h.alias) && funderLinks(h.f) > 0)
+    .sort((a, b) => funderLinks(b.f) - funderLinks(a.f));
+  const label = `<div class="search-section-label">Funding institutions (${fmt(hits.length)})</div>`;
+  if (!hits.length) {
+    return label + `<div style="padding:4px 2px 10px;color:var(--ink-subtle);font-size:13px;">No funder in this dataset/period matches. Either OpenAlex has no record of this funder (it can only match funders in its registry), or no paper here was linked to it.</div>`;
+  }
+  const shown = hits.slice(0, 30);
+  return label + shown.map(({ f, nameHit, alias }) => {
+    const iso = f.cc && ds.countries[f.cc] ? f.cc : "EU_UNKNOWN";
+    const where = f.cc ? (APP_DATA.country_meta[f.cc] || { name: f.cc }).name : "Supranational / country unknown";
+    return `
+      <div class="funder-item funder-hit" data-iso="${iso}" title="Click to open ${esc(where)}">
+        <span>
+          <a href="https://openalex.org/${f.id}" target="_blank" rel="noopener">${esc(f.name)}</a>
+          <span class="funder-hit-country">${esc(where)}${f.cc === "GH" ? " · Domestic" : ""}${!nameHit && alias ? ` · also known as “${esc(alias)}”` : ""}</span>
+        </span>
+        <span class="funder-right">
+          <span class="funder-count">${fmt(funderLinks(f))}</span>
+          <a class="mini-oa-link" href="${buildOpenAlexWorksUrl(ds, "funders.id:" + f.id)}" target="_blank" rel="noopener" title="Read Ghana papers naming this funder on OpenAlex">Papers &#8599;</a>
+        </span>
+      </div>`;
+  }).join("") + (hits.length > shown.length
+    ? `<div style="padding:6px 2px;color:var(--ink-subtle);font-size:12px;">Showing top ${shown.length} of ${fmt(hits.length)}; type more to narrow.</div>`
+    : "");
 }
 
 function buildOpenAlexWorksUrl(ds, extraFilter) {
   let base = ds.openalex_base_filter || "";
   if (state.year !== "all") {
-    base = base.replace(/publication_year:2015-2024/, "publication_year:" + state.year);
+    base = base.replace(/publication_year:\\d{4}-\\d{4}/, "publication_year:" + state.year);
   }
   const full = extraFilter ? base + "," + extraFilter : base;
   return "https://openalex.org/works?filter=" + encodeURIComponent(full);
@@ -1256,7 +1350,7 @@ function renderInspector() {
   const titleEl = document.getElementById("inspector-title");
   const subEl = document.getElementById("inspector-sub");
   const searchEl = document.getElementById("country-search");
-  const periodLabel = state.year === "all" ? "2015–2024" : String(state.year);
+  const periodLabel = state.year === "all" ? PERIOD : String(state.year);
 
   if (state.selectedCountry && ds.countries[state.selectedCountry]) {
     const iso2 = state.selectedCountry;
@@ -1317,7 +1411,7 @@ function renderInspector() {
         <div class="stat-mini"><span>Funders</span><strong>${fmt(rec.distinct_funders)}</strong></div>
       </div>
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-subtle);">
-        Annual Trend (2015–2024)
+        Annual Trend (${PERIOD})
       </div>
       ${buildSparklineSVG(rec.by_year, color)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-subtle);margin-bottom:6px;">
@@ -1367,8 +1461,9 @@ function renderInspector() {
   const filtered = q ? rows.filter((r) => r.name.toLowerCase().includes(q) || r.iso2.toLowerCase().includes(q)) : rows;
   const maxV = rows[0] ? rows[0].val : 1;
 
-  body.innerHTML = filtered
-    .slice(0, 60)
+  const countryHeader = q ? `<div class="search-section-label">Countries (${fmt(filtered.length)})</div>` : "";
+  body.innerHTML = countryHeader + (filtered
+    .slice(0, q ? 10 : 60)
     .map((r, idx) => {
       const pct = t.totalLinks ? ((100 * r.val) / t.totalLinks).toFixed(1) : "0.0";
       const barW = Math.max(2, (100 * r.val) / maxV).toFixed(1);
@@ -1383,7 +1478,16 @@ function renderInspector() {
           <div class="country-val">${fmt(r.val)}<span class="country-pct">${pct}%</span></div>
         </div>`;
     })
-    .join("") || `<div style="padding:16px;color:var(--ink-subtle);font-size:13px;">No matching countries.</div>`;
+    .join("") || `<div style="padding:4px 2px 10px;color:var(--ink-subtle);font-size:13px;">No matching countries.</div>`);
+  body.innerHTML += renderFunderMatches(ds, q);
+
+  body.querySelectorAll(".funder-hit").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;   // links open OpenAlex; the row opens the country
+      state.selectedCountry = el.dataset.iso;
+      updateAll();
+    });
+  });
 
   body.querySelectorAll(".country-row").forEach((el) => {
     el.addEventListener("click", () => {
@@ -1396,14 +1500,13 @@ function renderInspector() {
 // Bottom Evidence Charts
 function renderLagChart() {
   const rows = APP_DATA.benchmarks.lag;
-  const w = 640, h = 250, m = { t: 24, r: 95, b: 32, l: 44 };
-  const x = d3.scaleLinear().domain([2015, 2024]).range([m.l, w - m.r]);
+  const w = 640, h = 300, m = { t: 16, r: 118, b: 34, l: 48 };
+  const x = d3.scaleLinear().domain([Y0, Y1]).range([m.l, w - m.r]);
   const y = d3.scaleLinear().domain([0, 60]).range([h - m.b, m.t]);
 
   const series = [
-    { key: "KE_pct_funder", label: "Kenya", color: "#64748b", dash: "5,4" },
     { key: "GH_pct_funder", label: "Ghana", color: "#1d4ed8", dash: "" },
-    { key: "Global_pct_funder", label: "Global Health", color: "#059669", dash: "2,3" },
+    { key: "Global_pct_funder", label: "Global", color: "#059669", dash: "2,3" },
   ];
 
   const line = (key) =>
@@ -1412,22 +1515,22 @@ function renderLagChart() {
       .y((d) => y(d[key]))(rows);
 
   const svgStr = `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:680px;height:auto;display:block;">
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="Line chart: share of papers naming at least one funder, Ghana vs global, ${Y0} to ${Y1}">
+      <rect x="${x(Y1 - 1) - (x(Y1) - x(Y1 - 1)) / 2}" y="${m.t}" width="${(x(Y1) - x(Y1 - 1)) * 1.5}" height="${h - m.b - m.t}" fill="#f1f5f9" />
+      <text x="${(x(Y1 - 1) + x(Y1)) / 2}" y="${m.t + 14}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Incomplete</text>
       ${[0, 15, 30, 45, 60]
         .map(
           (tick) => `
         <line x1="${m.l}" x2="${w - m.r}" y1="${y(tick)}" y2="${y(tick)}" stroke="#e2e8f0" />
-        <text x="${m.l - 8}" y="${y(tick) + 4}" text-anchor="end" font-size="11" fill="#64748b">${tick}%</text>`
+        <text x="${m.l - 8}" y="${y(tick) + 4}" text-anchor="end" font-size="13" fill="#0f172a">${tick}%</text>`
         )
         .join("")}
       ${rows
         .map(
           (r) =>
-            `<text x="${x(r.year)}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#64748b">${r.year}</text>`
+            `<text x="${x(r.year)}" y="${h - 8}" text-anchor="middle" font-size="13" fill="#0f172a">${r.year}</text>`
         )
         .join("")}
-      <rect x="${x(2022)}" y="${m.t}" width="${x(2024) - x(2022)}" height="${h - m.b - m.t}" fill="#fef3c7" opacity="0.45" />
-      <text x="${(x(2022) + x(2024)) / 2}" y="${m.t + 13}" text-anchor="middle" font-size="10" font-weight="600" fill="#92400e">Lag window</text>
       ${series
         .map((s) => {
           const last = rows[rows.length - 1];
@@ -1439,7 +1542,7 @@ function renderLagChart() {
                   `<circle cx="${x(r.year)}" cy="${y(r[s.key])}" r="${s.key === "GH_pct_funder" ? 3.8 : 2.8}" fill="${s.color}"><title>${s.label} ${r.year}: ${r[s.key]}%</title></circle>`
               )
               .join("")}
-            <text x="${x(2024) + 8}" y="${y(last[s.key]) + 4}" font-size="11.5" font-weight="700" fill="${s.color}">${s.label} (${last[s.key]}%)</text>`;
+            <text x="${x(Y1) + 8}" y="${y(last[s.key]) + 4}" font-size="14" font-weight="600" fill="${s.color}">${s.label} ${last[s.key]}%</text>`;
         })
         .join("")}
     </svg>
@@ -1481,44 +1584,6 @@ function renderSensitivityTable() {
                 ${r.pct_unknown_country}% Unknown
               </div>
             </td>
-          </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
-  `;
-}
-
-function renderAwardsTable() {
-  const rows = APP_DATA.benchmarks.awards;
-  const bar = (val, color) => `
-    <div class="meter">
-      <div class="meter-track"><div class="meter-fill" style="width:${val}%;background:${color};"></div></div>
-      <span style="min-width:38px;text-align:right;font-weight:600;">${val}%</span>
-    </div>`;
-  document.getElementById("chart-awards").innerHTML = `
-    <table class="clean">
-      <thead>
-        <tr>
-          <th>Award Set</th>
-          <th class="num">n</th>
-          <th><code>amount_usd</code></th>
-          <th>Lead PI</th>
-          <th><code>recipient_countries</code></th>
-          <th>Linked to papers</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows
-          .map(
-            (r) => `
-          <tr>
-            <td><strong>${r.set}</strong></td>
-            <td class="num">${fmt(r.n_awards)}</td>
-            <td>${bar(r.pct_amount_usd, r.pct_amount_usd > 50 ? "#059669" : "#dc2626")}</td>
-            <td>${bar(r.pct_lead_investigator, r.pct_lead_investigator > 50 ? "#059669" : "#dc2626")}</td>
-            <td>${bar(r.pct_recipient_countries, "#d97706")}</td>
-            <td>${bar(r.pct_linked_to_outputs, "#1d4ed8")}</td>
           </tr>`
           )
           .join("")}
@@ -1615,11 +1680,10 @@ function renderPapersTab() {
 }
 
 function updateAll() {
-  document.getElementById("blindspot-banner").classList.toggle("visible", state.datasetKey === "air_climate");
   document.getElementById("btn-ds-health").classList.toggle("active", state.datasetKey === "health");
   document.getElementById("btn-ds-air").classList.toggle("active", state.datasetKey === "air_climate");
   document.getElementById("btn-all-years").classList.toggle("active", state.year === "all");
-  document.getElementById("year-label").textContent = state.year === "all" ? "2015–2024" : String(state.year);
+  document.getElementById("year-label").textContent = state.year === "all" ? PERIOD : String(state.year);
 
   renderKPIs();
   updateMap();
@@ -1664,12 +1728,12 @@ document.getElementById("btn-play").addEventListener("click", () => {
     stopPlay();
     return;
   }
-  state.year = state.year === "all" || state.year >= 2024 ? 2015 : state.year + 1;
+  state.year = state.year === "all" || state.year >= Y1 ? Y0 : state.year + 1;
   slider.value = state.year;
   document.getElementById("btn-play").innerHTML = "&#9724; Stop";
   updateAll();
   state.playTimer = setInterval(() => {
-    if (state.year >= 2024) {
+    if (state.year >= Y1) {
       stopPlay();
       return;
     }
@@ -1710,7 +1774,6 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 // Init bottom charts + load world-atlas TopoJSON
 renderLagChart();
 renderSensitivityTable();
-renderAwardsTable();
 renderHRCSTable();
 renderPapersTab();
 renderKPIs();
@@ -1737,5 +1800,11 @@ fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
 </html>
 """
 
-OUT_HTML.write_text(HTML_TEMPLATE.replace("__EMBEDDED_JSON__", EMBEDDED_JSON), encoding="utf-8")
+html = HTML_TEMPLATE
+for token, value in TEXT_FIGURES.items():
+    html = html.replace(token, value)
+leftover = sorted(set(re.findall(r"__[A-Z0-9_]+__", html)) - {"__EMBEDDED_JSON__"})
+if leftover:
+    raise ValueError(f"Unfilled placeholders in template: {leftover}")
+OUT_HTML.write_text(html.replace("__EMBEDDED_JSON__", EMBEDDED_JSON), encoding="utf-8")
 print(f"Built {OUT_HTML} ({OUT_HTML.stat().st_size:,} bytes)")

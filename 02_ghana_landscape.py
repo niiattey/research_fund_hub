@@ -1,7 +1,7 @@
 """
 02_ghana_landscape.py - STEP 2: how visible is Ghana's health research funding in OpenAlex?
 
-Unit of analysis: works published 2015-2024 with at least one Ghana-affiliated
+Unit of analysis: works published 2015-2026 (common.YEARS) with at least one Ghana-affiliated
 author and a primary topic in the Health Sciences domain.
 
 Questions answered (outputs/ folder):
@@ -22,12 +22,12 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 import oa
+from common import YEARS, is_filled, origin_of
 
 # ----------------------------------------------------------------------------
 # CONFIG - confirm each value against probe_output.txt
 # ----------------------------------------------------------------------------
 COUNTRY = "GH"
-YEARS = range(2015, 2025)              # 2015-2024 inclusive
 HEALTH_DOMAIN_ID = "4"                 # probe section 2: id of "Health Sciences"
 FUNDER_GROUP_FIELD = "funders.id"      # probe section 4
 FUNDER_ID_FILTER = "openalex"          # probe section 7: "openalex" or "ids.openalex"
@@ -102,8 +102,7 @@ funders = funders.drop(columns="id")
 funders.to_csv(OUT / "B_funders.csv", index=False)
 
 links = links.merge(funders[["funder_id", "country_code"]], on="funder_id", how="left")
-links["origin"] = links["country_code"].map(
-    lambda c: "Domestic (Ghana)" if c == COUNTRY else ("Country unknown" if pd.isna(c) else "Foreign"))
+links["origin"] = links["country_code"].map(origin_of)
 links.to_csv(OUT / "B_funder_work_links_by_year.csv", index=False)
 
 origin_share = (links.groupby(["year", "origin"])["n_works"].sum()
@@ -129,8 +128,17 @@ topics = pd.DataFrame([{"topic_id": oa.short_id(g["key"]), "topic": g["key_displ
                        for g in oa.paginate("works", {"filter": works_filter(),
                                                       "group_by": "primary_topic.id"})])
 topics = topics.sort_values("n_works", ascending=False).head(30)
-topics["hrcs_health_category"] = ""    # fill by hand: one of the 21 HRCS Health Categories
-topics.to_csv(OUT / "D_top30_topics_for_hrcs_coding.csv", index=False)
+# Keep any HRCS coding already done by hand: merge it back in by topic_id instead of
+# overwriting the coded file with blank columns.
+d_path = OUT / "D_top30_topics_for_hrcs_coding.csv"
+CODING_COLS = ["hrcs_health_category", "secondary_hrcs_category", "coding_status", "coding_notes"]
+if d_path.exists():
+    coded = pd.read_csv(d_path, dtype=str, keep_default_na=False)
+    keep = [c for c in CODING_COLS if c in coded.columns]
+    topics = topics.merge(coded[["topic_id"] + keep], on="topic_id", how="left")
+for col in CODING_COLS:      # new topics get blank columns to code by hand
+    topics[col] = topics[col].fillna("") if col in topics else ""
+topics.to_csv(d_path, index=False)
 
 
 # ----------------------------------------------------------------------------
@@ -139,15 +147,6 @@ topics.to_csv(OUT / "D_top30_topics_for_hrcs_coding.csv", index=False)
 print("E. Checking award records ...")
 AWARD_FIELDS = ("id,display_name,funder,funder_award_id,amount,currency,start_year,"
                 "end_year,lead_investigator,institution_awarded,funded_outputs_count")
-
-
-def is_filled(v) -> bool:
-    """True if a field holds real content (not None, '', [] or a dict of nulls)."""
-    if isinstance(v, dict):
-        return any(is_filled(x) for x in v.values())
-    if isinstance(v, (list, tuple)):
-        return len(v) > 0
-    return pd.notna(v) and v != ""
 
 
 def award_fill_rates(filter_str: str, label: str) -> dict:

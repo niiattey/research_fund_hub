@@ -1,16 +1,16 @@
 funder_id,funder_name,origin,n_works
-F4320332161,National Institutes of Health,Foreign,1025
-F4320323307,University of Ghana,Domestic (Ghana),932
-F4320311904,Wellcome Trust,Foreign,730
-F4320334626,Medical Research Council,Foreign,652
-F4320307856,World Health Organization,Foreign,637
-F4320306137,Bill and Melinda Gates Foundation,Foreign,618
-F4320337356,Fogarty International Center,Foreign,536
-F4320327422,Kwame Nkrumah University of Science and Technology,Domestic (Ghana),444
-F4320337355,National Institute of Allergy and Infectious Diseases,Foreign,401
-F4320320300,European Commission,Country unknown,379
-F4320319990,National Institute for Health and Care Research,Foreign,348
-F4320335759,"Noguchi Memorial Institute for Medical Research, University of Ghana",Domestic (Ghana),272
-F4320306115,United States Agency for International Development,Foreign,231
-F4320314707,Government of the United Kingdom,Foreign,203
-F4320337611,Eunice Kennedy Shriver National Institute of Child Health and Human Development,Foreign,199
+F4320332161,National Institutes of Health,Foreign,1425
+F4320323307,University of Ghana,Domestic (Ghana),1275
+F4320306137,Bill and Melinda Gates Foundation,Foreign,885
+F4320311904,Wellcome Trust,Foreign,876
+F4320307856,World Health Organization,Foreign,785
+F4320334626,Medical Research Council,Foreign,762
+F4320337356,Fogarty International Center,Foreign,754
+F4320327422,Kwame Nkrumah University of Science and Technology,Domestic (Ghana),624
+F4320320300,European Commission,Country unknown,517
+F4320337355,National Institute of Allergy and Infectious Diseases,Foreign,510
+F4320319990,National Institute for Health and Care Research,Foreign,479
+F4320335759,"Noguchi Memorial Institute for Medical Research, University of Ghana",Domestic (Ghana),360
+F4320306115,United States Agency for International Development,Foreign,288
+F4320314707,Government of the United Kingdom,Foreign,268
+F4320338462,European and Developing Countries Clinical Trials Partnership,Foreign,253

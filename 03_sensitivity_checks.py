@@ -6,27 +6,18 @@
      Also overwrites outputs/E_award_record_completeness.csv with the fixed table.
   2. Large-collaboration sensitivity: probe author-count filter name, then compare
      funding coverage and domestic/foreign funder share for full set vs <=20 and <=10 authors.
-  3. Metadata lag comparison: funding coverage by year (2015-2024) for Ghana (GH),
+  3. Metadata lag comparison: funding coverage by year (common.YEARS) for Ghana (GH),
      Kenya (KE), and all Global Health Sciences works.
 """
 
 from pathlib import Path
 import pandas as pd
 import oa
+from common import END_YEAR, START_YEAR, YEAR_SPAN, YEARS, is_filled, origin_of, read_csv
 
 OUT = Path("outputs")
 OUT.mkdir(exist_ok=True)
-YEARS = range(2015, 2025)
 HEALTH_DOMAIN_ID = "4"
-
-
-def is_filled(v) -> bool:
-    """True if a field holds real content (not None, '', [] or a dict of nulls)."""
-    if isinstance(v, dict):
-        return any(is_filled(x) for x in v.values())
-    if isinstance(v, (list, tuple)):
-        return len(v) > 0
-    return pd.notna(v) and v != ""
 
 
 # ============================================================================
@@ -77,12 +68,7 @@ row_gh_inst, df_gh_inst = audit_awards(
 )
 
 award_comp = pd.DataFrame([row_gh_funder, row_gh_inst])
-# Save fixed E_award_record_completeness.csv matching 02_ghana_landscape.py schema
-e_cols = [
-    "set", "n_awards", "pct_amount", "pct_start_year",
-    "pct_lead_investigator", "pct_institution", "pct_linked_to_outputs",
-]
-award_comp[e_cols].to_csv(OUT / "E_award_record_completeness.csv", index=False)
+# Step 2 owns E_award_record_completeness.csv; this step writes only the extended table.
 award_comp.to_csv(OUT / "E_award_record_completeness_extended.csv", index=False)
 print(award_comp.to_string(index=False))
 
@@ -97,7 +83,7 @@ if "amount_usd_basis" in df_gh_inst:
 # 2. LARGE COLLABORATIONS SENSITIVITY CHECK
 # ============================================================================
 print("\n=== 2. AUTHOR COUNT FILTER PROBE & SENSITIVITY CHECK ===")
-base_gh = f"authorships.institutions.country_code:GH,primary_topic.domain.id:{HEALTH_DOMAIN_ID},publication_year:2015-2024"
+base_gh = f"authorships.institutions.country_code:GH,primary_topic.domain.id:{HEALTH_DOMAIN_ID},publication_year:{YEAR_SPAN}"
 
 working_filter_fmt = None
 for candidate_label, expr in [
@@ -117,7 +103,7 @@ for candidate_label, expr in [
 funder_country: dict[str, str | None] = {}
 b_funders_path = OUT / "B_funders.csv"
 if b_funders_path.exists():
-    bf = pd.read_csv(b_funders_path)
+    bf = read_csv(b_funders_path)
     for _, r in bf.iterrows():
         funder_country[r["funder_id"]] = None if pd.isna(r["country_code"]) else r["country_code"]
 
@@ -141,7 +127,7 @@ def analyze_slice(label: str, extra_filter: str | None) -> tuple[dict, pd.DataFr
     no_funder = sum(g["count"] for g in groups if g["key"] == "unknown")
     with_funder = total - no_funder
 
-    # Also check 2015 vs 2024 coverage for this slice
+    # Also check first vs last year coverage for this slice
     def year_cov(yr: int) -> float:
         fy = (
             f"authorships.institutions.country_code:GH,"
@@ -157,8 +143,8 @@ def analyze_slice(label: str, extra_filter: str | None) -> tuple[dict, pd.DataFr
             unk = sum(g["count"] for g in all_g if g["key"] == "unknown")
         return round(100 * (t - unk) / t, 1) if t else 0.0
 
-    cov_2015 = year_cov(2015)
-    cov_2024 = year_cov(2024)
+    cov_first = year_cov(START_YEAR)
+    cov_last = year_cov(END_YEAR)
 
     funder_rows = []
     fids = [oa.short_id(g["key"]) for g in groups if g["key"] != "unknown"]
@@ -168,7 +154,7 @@ def analyze_slice(label: str, extra_filter: str | None) -> tuple[dict, pd.DataFr
             continue
         fid = oa.short_id(g["key"])
         cc = funder_country.get(fid)
-        origin = "Domestic (Ghana)" if cc == "GH" else ("Country unknown" if not cc else "Foreign")
+        origin = origin_of(cc)
         funder_rows.append({
             "funder_id": fid,
             "funder_name": g["key_display_name"],
@@ -185,8 +171,8 @@ def analyze_slice(label: str, extra_filter: str | None) -> tuple[dict, pd.DataFr
         "total_works": total,
         "works_with_funder": with_funder,
         "pct_with_funder": round(100 * with_funder / total, 1) if total else 0.0,
-        "cov_2015_pct": cov_2015,
-        "cov_2024_pct": cov_2024,
+        f"cov_{START_YEAR}_pct": cov_first,
+        f"cov_{END_YEAR}_pct": cov_last,
         "total_funder_links": total_links,
         "pct_domestic": pct("Domestic (Ghana)"),
         "pct_foreign": pct("Foreign"),
@@ -244,7 +230,7 @@ def coverage_by_year(country_code: str | None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-gh_cov = pd.read_csv(OUT / "A_funding_coverage_by_year.csv")
+gh_cov = read_csv(OUT / "A_funding_coverage_by_year.csv")
 ke_cov = coverage_by_year("KE")
 gl_cov = coverage_by_year(None)
 

@@ -1,5 +1,5 @@
 """
-04_air_climate_ghana.py - Air Pollution & Climate-Health funding landscape in Ghana (2015-2024)
+04_air_climate_ghana.py - Air Pollution & Climate-Health funding landscape in Ghana (common.YEARS)
 plus unified JSON export for the interactive GitHub Pages map (docs/index.html).
 
 Uses 9 verified OpenAlex topics covering Air Pollution & Climate-Health in Ghana:
@@ -18,13 +18,14 @@ so a naive Health Sciences (Domain 4) filter misses 100% of them.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 import pandas as pd
 import oa
+from common import SUPRANATIONAL_CODES, YEAR_SPAN, YEARS, origin_of, read_csv, short_aliases
 
 OUT = Path("outputs")
 OUT.mkdir(exist_ok=True)
-YEARS = list(range(2015, 2025))
 COUNTRY = "GH"
 
 AIR_CLIMATE_TOPICS = {
@@ -57,7 +58,7 @@ def air_filter(year=None, extra=None) -> str:
 funder_country: dict[str, str | None] = {}
 b_funders_path = OUT / "B_funders.csv"
 if b_funders_path.exists():
-    bf = pd.read_csv(b_funders_path)
+    bf = read_csv(b_funders_path)
     for _, r in bf.iterrows():
         funder_country[r["funder_id"]] = None if pd.isna(r["country_code"]) else str(r["country_code"])
 
@@ -102,9 +103,7 @@ air_cov.to_csv(OUT / "H_air_climate_coverage_by_year.csv", index=False)
 air_links = pd.DataFrame(link_rows)
 ensure_funder_countries(air_links["funder_id"].tolist())
 air_links["country_code"] = air_links["funder_id"].map(funder_country)
-air_links["origin"] = air_links["country_code"].map(
-    lambda c: "Domestic (Ghana)" if c == COUNTRY else ("Country unknown" if not c or pd.isna(c) else "Foreign")
-)
+air_links["origin"] = air_links["country_code"].map(origin_of)
 air_links.to_csv(OUT / "H_air_climate_funder_links.csv", index=False)
 
 air_top = (
@@ -130,15 +129,15 @@ for g in g_le20:
     if g["key"] == "unknown":
         continue
     cc = funder_country.get(oa.short_id(g["key"]))
-    orig = "Domestic (Ghana)" if cc == COUNTRY else ("Country unknown" if not cc else "Foreign")
+    orig = origin_of(cc)
     le20_origin[orig] += g["count"]
 le20_links_total = sum(le20_origin.values())
 
 # Also check core 2-topic strict health set (T10190 + T11244)
-core2_total = oa.count("works", f"authorships.institutions.country_code:{COUNTRY},primary_topic.id:T10190|T11244,publication_year:2015-2024")
-core2_any = oa.count("works", f"authorships.institutions.country_code:{COUNTRY},topics.id:T10190|T11244,publication_year:2015-2024")
+core2_total = oa.count("works", f"authorships.institutions.country_code:{COUNTRY},primary_topic.id:T10190|T11244,publication_year:{YEAR_SPAN}")
+core2_any = oa.count("works", f"authorships.institutions.country_code:{COUNTRY},topics.id:T10190|T11244,publication_year:{YEAR_SPAN}")
 
-print("\n=== AIR POLLUTION & CLIMATE-HEALTH SUMMARY (GHANA, 2015-2024) ===")
+print(f"\n=== AIR POLLUTION & CLIMATE-HEALTH SUMMARY (GHANA, {YEAR_SPAN}) ===")
 print(f"9-topic corpus (primary_topic): {total_all} works | {funded_all} funded ({100*funded_all/total_all:.1f}%)")
 print(f"Strict 2-topic core (T10190|T11244): primary_topic={core2_total} works | any topic={core2_any} works")
 print(f"<=20 authors: {total_le20} works | {funded_le20} funded ({100*funded_le20/total_le20:.1f}%) | Foreign share={100*le20_origin['Foreign']/le20_links_total:.1f}% | Domestic={100*le20_origin['Domestic (Ghana)']/le20_links_total:.1f}%")
@@ -180,12 +179,42 @@ def build_country_payload(links_df: pd.DataFrame) -> dict:
     return by_country
 
 
-health_cov = pd.read_csv(OUT / "A_funding_coverage_by_year.csv")
-health_links = pd.read_csv(OUT / "B_funder_work_links_by_year.csv")
-lag_df = pd.read_csv(OUT / "G_metadata_lag_comparison.csv")
-sens_df = pd.read_csv(OUT / "F_author_cap_sensitivity.csv")
-award_df = pd.read_csv(OUT / "E_award_record_completeness_extended.csv")
-hrcs_df = pd.read_csv(OUT / "D_top30_topics_for_hrcs_coding.csv")
+health_cov = read_csv(OUT / "A_funding_coverage_by_year.csv")
+health_links = read_csv(OUT / "B_funder_work_links_by_year.csv")
+health_links["origin"] = health_links["country_code"].map(origin_of)   # same rule as the air set
+lag_df = read_csv(OUT / "G_metadata_lag_comparison.csv")
+sens_df = read_csv(OUT / "F_author_cap_sensitivity.csv")
+hrcs_df = read_csv(OUT / "D_top30_topics_for_hrcs_coding.csv")
+
+def n_countries(codes: pd.Series) -> int:
+    """Distinct real funder countries (excludes missing codes and supranational 'EU')."""
+    return int(codes.dropna().loc[lambda s: ~s.isin(SUPRANATIONAL_CODES)].nunique())
+
+
+# Alternate names/acronyms from 04a_funder_aliases.py (optional; search falls back to names only)
+_alias_path = OUT / "B_funder_alternate_titles.csv"
+FUNDER_ALIASES = (
+    {r["funder_id"]: r["alternate_titles"] for _, r in read_csv(_alias_path).iterrows()
+     if isinstance(r["alternate_titles"], str)}
+    if _alias_path.exists() else {}
+)
+
+
+def build_funder_list(links_df: pd.DataFrame) -> list[dict]:
+    """Every funder in the dataset (for the dashboard's funder search), most links first."""
+    out = []
+    for (fid, name), grp in links_df.groupby(["funder_id", "funder_name"]):
+        cc = grp["country_code"].iloc[0]
+        out.append({
+            "id": fid,
+            "name": name,
+            "cc": None if pd.isna(cc) or not str(cc).strip() else str(cc).strip(),
+            "links": int(grp["n_works"].sum()),
+            "by_year": {str(int(y)): int(v) for y, v in grp.groupby("year")["n_works"].sum().items()},
+            "aka": short_aliases(FUNDER_ALIASES.get(fid, "")),
+        })
+    return sorted(out, key=lambda f: -f["links"])
+
 
 # Summarize origin totals for both datasets
 def origin_summary(df: pd.DataFrame) -> dict:
@@ -203,16 +232,16 @@ def origin_summary(df: pd.DataFrame) -> dict:
 
 
 map_data = {
-    "generated_date": "2026-12-11",
+    "generated_date": date.today().isoformat(),
     "years": YEARS,
     "datasets": {
         "health": {
             "label": "All Ghana Health Sciences",
-            "subtitle": "OpenAlex Domain 4 (Health Sciences), Ghana-affiliated works, 2015–2024",
+            "subtitle": f"OpenAlex Domain 4 (Health Sciences), Ghana-affiliated works, {YEARS[0]}–{YEARS[-1]}",
             "total_works": int(health_cov["total_works"].sum()),
             "works_with_funder": int(health_cov["works_with_funder"].sum()),
             "pct_with_funder": round(100 * health_cov["works_with_funder"].sum() / health_cov["total_works"].sum(), 1),
-            "distinct_countries": int(health_links["country_code"].nunique(dropna=True)),
+            "distinct_countries": n_countries(health_links["country_code"]),
             "origin": origin_summary(health_links),
             "coverage_by_year": [
                 {
@@ -224,14 +253,15 @@ map_data = {
                 for _, r in health_cov.iterrows()
             ],
             "countries": build_country_payload(health_links),
+            "funders": build_funder_list(health_links),
         },
         "air_climate": {
             "label": "Air Pollution & Climate Health",
-            "subtitle": "9 OpenAlex Air Quality & Climate-Health topics (all Domain 3: Physical Sciences), Ghana, 2015–2024",
+            "subtitle": f"9 OpenAlex Air Quality & Climate-Health topics (all Domain 3: Physical Sciences), Ghana, {YEARS[0]}–{YEARS[-1]}",
             "total_works": total_all,
             "works_with_funder": funded_all,
             "pct_with_funder": round(100 * funded_all / total_all, 1) if total_all else 0.0,
-            "distinct_countries": int(air_links["country_code"].nunique(dropna=True)),
+            "distinct_countries": n_countries(air_links["country_code"]),
             "core_2topic_primary": core2_total,
             "core_2topic_any": core2_any,
             "le20_summary": {
@@ -253,12 +283,12 @@ map_data = {
                 for _, r in air_cov.iterrows()
             ],
             "countries": build_country_payload(air_links),
+            "funders": build_funder_list(air_links),
         },
     },
     "benchmarks": {
         "lag": lag_df.to_dict(orient="records"),
         "author_cap": sens_df.to_dict(orient="records"),
-        "awards": award_df.to_dict(orient="records"),
         "hrcs_top": hrcs_df.groupby("hrcs_health_category")["n_works"].sum().sort_values(ascending=False).reset_index().to_dict(orient="records"),
     },
 }
